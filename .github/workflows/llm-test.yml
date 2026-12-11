@@ -2,7 +2,7 @@ name: LLM Automated Tests
 
 on:
   push:
-    branches: [ "main" ] # 推送到主分支时触发
+    branches: [ "main" ]
 
 jobs:
   test:
@@ -22,9 +22,17 @@ jobs:
         python -m pip install --upgrade pip
         pip install -r requirements.txt
 
-    - name: 4. 运行 DeepEval 自动化测试
+    - name: 4. 运行 DeepEval 自动化测试并生成 HTML 报告
       env:
-        # 注入 GitHub Secrets 里的 Key
         DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
       run: |
-        deepeval test run test_batch.py
+        # 注意：加了 --html=report.html --self-contained-html 参数
+        deepeval test run test_batch.py --html=report.html --self-contained-html
+
+    # 👇 这是新增的第 5 步：把生成的 HTML 报告作为附件上传到 GitHub
+    - name: 5. 上传可视化测试报告
+      uses: actions/upload-artifact@v4
+      if: always() # 关键：即使测试失败了（红了），也要把报告传上来
+      with:
+        name: LLM-Test-Report
+        path: report.html
