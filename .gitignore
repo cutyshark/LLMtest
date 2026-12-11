@@ -15,3 +15,6 @@ __pycache__/
 
 # 保留 .env.example（方便别人知道需要配什么变量）
 !.env.example
+
+#不传本地的测试报告
+report.html
